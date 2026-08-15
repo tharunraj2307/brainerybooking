@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brainery · Career Session Slot Booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,750&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF6EF;
+    --paper:#FFFFFF;
+    --ink:#3A3A3A;
+    --ink-soft:#6E6259;
+    --brown:#85451E;
+    --brown-deep:#4B2413;
+    --tan:#C67B44;
+    --tan-light:#E9C3A2;
+    --line:#E9DED0;
+    --conflict:#B23B2E;
+    --conflict-bg:#FBE9E6;
+    --warn:#9C6B12;
+    --warn-bg:#FBF0DA;
+    --ok:#3E7A4F;
+    --ok-bg:#F2EBE0;
+    --shadow: 0 8px 24px -12px rgba(75,36,19,0.28);
+    --r-sm: 8px; --r-md: 14px; --r-lg: 20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Manrope',sans-serif;
+    background:
+      radial-gradient(circle at 8% 0%, #FCEFDC 0%, transparent 45%),
+      radial-gradient(circle at 100% 20%, #F6E4D0 0%, transparent 40%),
+      var(--cream);
+    color:var(--ink); min-height:100vh; padding-bottom:60px;
+  }
+  h1,h2,h3,.disp{font-family:'Fraunces',serif;}
+  .wrap{max-width:1160px;margin:0 auto;padding:28px 20px 0;}
+  a{color:inherit;}
+
+  /* ===== Login screen ===== */
+  #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .login-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);max-width:440px;width:100%;padding:30px 30px 26px;}
+  .login-logo{width:100%;max-width:300px;display:block;margin:0 auto 22px;}
+  .login-role-tabs{display:flex;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:20px;}
+  .login-role-tabs button{flex:1;border:none;background:transparent;padding:9px 8px;border-radius:999px;font-family:'Manrope';font-weight:800;font-size:12.5px;color:var(--ink-soft);cursor:pointer;}
+  .login-role-tabs button.active{background:var(--brown);color:#fff;}
+  .login-pane{display:none;}
+  .login-pane.active{display:block;}
+  .field{margin-bottom:13px;}
+  .field label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:5px;}
+  .field input, .field select, .field textarea{
+    width:100%;padding:10px 11px;border-radius:9px;border:1px solid var(--line);font-family:'Manrope';font-size:14px;background:var(--cream);color:var(--ink);
+  }
+  .login-error{background:var(--conflict-bg);color:var(--conflict);border:1px solid #E8B4AC;border-radius:9px;padding:9px 12px;font-size:12.5px;font-weight:600;margin-bottom:12px;display:none;}
+  .login-hint{font-size:11.5px;color:var(--ink-soft);margin-top:10px;text-align:center;line-height:1.5;}
+  .btn-block{width:100%;}
+
+  /* ===== Header / app ===== */
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+  .brand{display:flex;align-items:center;gap:4px;}
+  .brand img{height:52px;width:auto;display:block;}
+  .who{display:flex;align-items:center;gap:12px;}
+  .who-badge{font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:700;color:var(--brown-deep);box-shadow:var(--shadow);}
+  .who-badge .role{color:var(--tan);text-transform:uppercase;font-size:10px;letter-spacing:.06em;display:block;font-weight:800;}
+  .btn-logout{background:none;border:1px solid var(--line);color:var(--ink-soft);padding:7px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;}
+  .btn-logout:hover{background:var(--conflict-bg);color:var(--conflict);border-color:#E8B4AC;}
+  .last-sync{font-size:11px;color:var(--ink-soft);}
+  .btn-refresh{background:var(--paper);border:1px solid var(--line);color:var(--brown-deep);padding:7px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .btn-refresh:hover{background:var(--ok-bg);}
+  .btn-refresh svg{width:13px;height:13px;}
+  .spin{animation:spin .7s linear;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+  .tabs{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow);flex-wrap:wrap;}
+  .tab{border:none;background:transparent;padding:8px 16px;border-radius:999px;font-family:'Manrope';font-weight:700;font-size:13px;color:var(--ink-soft);cursor:pointer;}
+  .tab.active{background:var(--brown);color:#fff;}
+  .btn-primary{background:var(--brown-deep);color:#fff;border:none;padding:11px 20px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:8px;}
+  .btn-primary:hover{background:#37190C;}
+  .btn-secondary{background:var(--tan);color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;}
+  .btn-secondary:hover{opacity:.9;}
+  .btn-ghost{background:none;border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--ink-soft);}
+  .btn-ghost:hover{background:var(--cream);}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:12.5px;color:var(--ink-soft);font-weight:600;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0;}
+
+  /* Calendar */
+  .cal-card{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);border:1px solid var(--line);padding:20px;margin-bottom:24px;}
+  .cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .cal-nav h2{margin:0;font-size:20px;color:var(--brown-deep);font-weight:650;}
+  .cal-nav button{background:var(--cream);border:1px solid var(--line);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px;color:var(--brown-deep);}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+  .cal-dow{text-align:center;font-size:11px;font-weight:800;letter-spacing:0.06em;color:var(--ink-soft);padding-bottom:4px;text-transform:uppercase;}
+  .cal-cell{min-height:88px;border:1px solid var(--line);border-radius:10px;padding:6px;background:#fffdfa;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:box-shadow .15s;}
+  .cal-cell:hover{box-shadow:0 0 0 2px var(--tan-light) inset;}
+  .cal-cell.empty{background:transparent;border:none;cursor:default;}
+  .cal-cell.today{border-color:var(--tan);}
+  .cal-daynum{font-size:12px;font-weight:700;color:var(--ink-soft);}
+  .cal-cell.today .cal-daynum{color:var(--tan);}
+  .chip{font-size:10.5px;font-weight:700;color:#fff;padding:2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .chip-more{font-size:10px;color:var(--ink-soft);font-weight:700;}
+
+  /* List / tables */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center;}
+  .filters select, .filters input{font-family:'Manrope';font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);}
+  table{width:100%;border-collapse:collapse;background:var(--paper);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);}
+  thead th{text-align:left;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-soft);padding:12px 14px;background:var(--ok-bg);border-bottom:1px solid var(--line);}
+  tbody td{padding:12px 14px;font-size:13.5px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#FFFAF3;}
+  .rp-badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;}
+  .row-actions{display:flex;gap:4px;flex-wrap:wrap;}
+  .row-actions button{border:none;background:none;cursor:pointer;font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;}
+  .row-actions .edit{color:var(--brown);}
+  .row-actions .edit:hover{background:var(--ok-bg);}
+  .row-actions .del{color:var(--conflict);}
+  .row-actions .del:hover{background:var(--conflict-bg);}
+  .row-actions .fb{color:var(--tan);}
+  .row-actions .fb:hover{background:var(--warn-bg);}
+  .empty-state{text-align:center;padding:50px 20px;color:var(--ink-soft);}
+  .empty-state h3{margin:0 0 6px;color:var(--brown-deep);}
+  .badge{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.02em;}
+  .badge.pending{background:var(--warn-bg);color:var(--warn);}
+  .badge.done{background:var(--ok-bg);color:var(--ok);}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(58,36,22,0.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .overlay.show{display:flex;}
+  .modal{background:var(--paper);border-radius:var(--r-lg);max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:26px 26px 22px;box-shadow:0 20px 60px -20px rgba(0,0,0,0.4);}
+  .modal.wide{max-width:760px;}
+  .modal h2{margin:0 0 4px;font-size:21px;color:var(--brown-deep);}
+  .modal .sub{font-size:12.5px;color:var(--ink-soft);margin-bottom:18px;}
+  .field textarea{resize:vertical;min-height:44px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .conflict-box{background:var(--conflict-bg);border:1px solid #E8B4AC;color:var(--conflict);border-radius:10px;padding:11px 13px;font-size:12.5px;margin-bottom:14px;font-weight:600;line-height:1.5;}
+  .warn-box{background:var(--warn-bg);border:1px solid #E9CE97;color:var(--warn);border-radius:10px;padding:11px 13px;font-size:12.5px;margin-bottom:14px;font-weight:600;line-height:1.5;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap;}
+
+  .day-booking{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--cream);}
+  .day-booking .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;flex-wrap:wrap;gap:6px;}
+  .day-booking .time{font-weight:800;font-size:13px;}
+  .day-booking .meta{font-size:12px;color:var(--ink-soft);}
+
+  /* People admin */
+  .people-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .people-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:20px;}
+  .people-card h3{margin:0 0 14px;color:var(--brown-deep);font-size:17px;}
+  .person-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);gap:8px;}
+  .person-row:last-child{border-bottom:none;}
+  .person-name{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px;}
+  .person-pin{font-size:11.5px;color:var(--ink-soft);font-family:monospace;background:var(--cream);padding:2px 7px;border-radius:6px;}
+  .add-person-form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .add-person-form input{flex:1;min-width:90px;padding:8px 9px;border-radius:8px;border:1px solid var(--line);font-size:12.5px;background:var(--cream);}
+  .add-person-form button{padding:8px 12px;}
+  @media (max-width:760px){.people-grid{grid-template-columns:1fr;}}
+
+  /* Reports */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;}
+  .stat-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;box-shadow:var(--shadow);}
+  .stat-card .num{font-family:'Fraunces',serif;font-size:28px;font-weight:650;color:var(--brown-deep);}
+  .stat-card .lbl{font-size:11.5px;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-top:2px;}
+  .course-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+  .course-card{background:var(--brown-deep);color:#fff;border-radius:var(--r-md);padding:14px;text-align:center;}
+  .course-card .num{font-family:'Fraunces',serif;font-size:24px;font-weight:650;}
+  .course-card .lbl{font-size:11px;opacity:.8;font-weight:700;margin-top:2px;}
+
+  /* Nudge banner */
+  .nudge-banner{background:var(--warn-bg);border:1px solid #E9CE97;color:var(--warn);border-radius:var(--r-md);padding:13px 16px;font-size:13px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+  .nudge-banner .ico{font-size:16px;}
+
+  /* Heatmap */
+  .heatmap{border-collapse:collapse;font-size:11px;}
+  .heatmap th{padding:4px 3px;font-weight:800;color:var(--ink-soft);text-align:center;min-width:26px;}
+  .heatmap td{padding:0;text-align:center;}
+  .heatmap .rp-label{text-align:left;padding:4px 10px 4px 2px;font-weight:700;font-size:12px;white-space:nowrap;color:var(--brown-deep);}
+  .heat-cell{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:#fff;margin:2px;cursor:default;position:relative;}
+  .heat-0{background:#F1E9DC;color:var(--ink-soft);}
+  .heat-1{background:#E9C3A2;}
+  .heat-2{background:#C67B44;}
+  .heat-3{background:#85451E;}
+  .heat-blocked::after{content:'B';position:absolute;top:-4px;right:-4px;background:var(--conflict);color:#fff;border-radius:50%;width:13px;height:13px;font-size:8px;display:flex;align-items:center;justify-content:center;}
+
+  /* Blocks */
+  .block-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap;}
+  .block-row:last-child{border-bottom:none;}
+  .block-info{font-size:13px;}
+  .block-info strong{color:var(--brown-deep);}
+  .block-info .meta{color:var(--ink-soft);font-size:12px;}
+
+  /* Calendar export dropdown */
+  .cal-export{position:relative;display:inline-block;}
+  .cal-export-menu{display:none;position:absolute;right:0;top:calc(100% + 4px);background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);z-index:20;min-width:170px;overflow:hidden;}
+  .cal-export-menu.show{display:block;}
+  .cal-export-menu button{display:block;width:100%;text-align:left;background:none;border:none;padding:9px 13px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;}
+  .cal-export-menu button:hover{background:var(--cream);}
+  .person-contact{font-size:11px;color:var(--ink-soft);display:block;margin-top:1px;}
+
+  @media (max-width:640px){
+    .cal-cell{min-height:64px;}
+    .row2,.row4{grid-template-columns:1fr;}
+    .course-grid{grid-template-columns:repeat(2,1fr);}
+    table, thead, tbody, tr{display:block;}
+    thead{display:none;}
+    tbody tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:10px;box-shadow:var(--shadow);}
+    tbody td{border:none;padding:4px 2px;display:flex;justify-content:space-between;gap:10px;text-align:right;}
+    tbody td::before{content:attr(data-label);font-weight:800;color:var(--ink-soft);font-size:11px;text-transform:uppercase;text-align:left;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <img class="login-logo" src="logo.png" alt="Brainery Institute of Commerce Studies">
+    <div class="login-role-tabs">
+      <button class="active" id="rtBde" onclick="switchLoginRole('bde')">BDE</button>
+      <button id="rtResource" onclick="switchLoginRole('resource')">Resource Person</button>
+      <button id="rtAdmin" onclick="switchLoginRole('admin')">Admin</button>
+    </div>
+    <div class="login-error" id="loginError"></div>
+
+    <div class="login-pane active" id="paneBde">
+      <div class="field"><label>Your name</label><select id="bdeSelect"></select></div>
+      <div class="field"><label>PIN</label><input type="password" id="bdePin" inputmode="numeric" placeholder="Enter your PIN"></div>
+      <button class="btn-primary btn-block" onclick="loginBde()">Log in</button>
+    </div>
+
+    <div class="login-pane" id="paneResource">
+      <div class="field"><label>Your name</label><select id="resourceSelect"></select></div>
+      <div class="field"><label>PIN</label><input type="password" id="resourcePin" inputmode="numeric" placeholder="Enter your PIN"></div>
+      <button class="btn-primary btn-block" onclick="loginResource()">Log in</button>
+    </div>
+
+    <div class="login-pane" id="paneAdmin">
+      <div class="field"><label>Admin email</label><input type="email" id="adminEmail" placeholder="you@brainery.edu"></div>
+      <div class="field"><label>Admin PIN</label><input type="password" id="adminPin" inputmode="numeric" placeholder="Enter admin PIN"></div>
+      <button class="btn-primary btn-block" onclick="loginAdmin()">Log in</button>
+    </div>
+
+    <div class="login-hint">Forgot your PIN? Ask your admin to reset it from the People panel.</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" style="display:none;">
+<div class="wrap">
+
+  <header>
+    <div class="brand"><img src="logo.png" alt="Brainery"></div>
+    <div class="who">
+      <div>
+        <div class="last-sync" id="lastSync" style="text-align:right;margin-bottom:4px;"></div>
+        <button class="btn-refresh" id="refreshBtn" onclick="manualRefresh()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+          Refresh
+        </button>
+      </div>
+      <div class="who-badge"><span class="role" id="whoRole"></span><span id="whoName"></span></div>
+      <button class="btn-logout" onclick="logout()">Log out</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tabs" id="navTabs"></div>
+    <button class="btn-primary" id="newBookingBtn" onclick="openNewBooking()">+ New Booking</button>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <!-- Dashboard (admin) -->
+  <div id="dashboardView" style="display:none;">
+    <div class="nudge-banner" id="dashNudge" style="display:none;"></div>
+    <div class="stat-grid" id="dashStats"></div>
+    <div class="cal-card">
+      <div class="cal-nav">
+        <button onclick="shiftDashMonth(-1)">‹</button>
+        <h2 id="dashTitle"></h2>
+        <button onclick="shiftDashMonth(1)">›</button>
+      </div>
+      <div class="sub" style="margin-bottom:10px;">Number of sessions booked per resource person, per day. Darker = busier. <span style="color:var(--conflict);font-weight:800;">B</span> marks a day the person has blocked as unavailable.</div>
+      <div id="heatmapWrap" style="overflow-x:auto;"></div>
+    </div>
+    <div class="cal-card">
+      <h3 style="margin:0 0 12px;color:var(--brown-deep);font-size:16px;">Feedback follow-up</h3>
+      <div id="dashFeedbackList"></div>
+    </div>
+  </div>
+
+  <!-- Availability (resource person manages their own; admin can manage anyone's) -->
+  <div id="availabilityView" style="display:none;">
+    <div class="filters" id="availAdminPicker"></div>
+    <div class="cal-card">
+      <h3 style="margin:0 0 4px;color:var(--brown-deep);font-size:16px;">Block a date or time</h3>
+      <div class="sub">Mark when you're unavailable — BDEs won't be able to book you during blocked times.</div>
+      <div class="row2">
+        <div class="field"><label>Date</label><input type="date" id="blockDate"></div>
+        <div class="field">
+          <label>Block type</label>
+          <select id="blockType" onchange="toggleBlockTimeFields()">
+            <option value="allday">Entire day</option>
+            <option value="range">Specific time range</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2" id="blockTimeFields" style="display:none;">
+        <div class="field"><label>From</label><input type="time" id="blockStart"></div>
+        <div class="field"><label>To</label><input type="time" id="blockEnd"></div>
+      </div>
+      <div class="field"><label>Reason (optional)</label><input type="text" id="blockReason" placeholder="e.g. Personal leave, another commitment"></div>
+      <button class="btn-primary" onclick="addBlock()">Add block</button>
+    </div>
+    <div class="cal-card">
+      <h3 style="margin:0 0 12px;color:var(--brown-deep);font-size:16px;">Upcoming blocks</h3>
+      <div id="blockList"></div>
+    </div>
+  </div>
+
+  <!-- Calendar view -->
+  <div id="calView" class="cal-card" style="display:none;">
+    <div class="cal-nav">
+      <button onclick="shiftMonth(-1)">‹</button>
+      <h2 id="calTitle"></h2>
+      <button onclick="shiftMonth(1)">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+  <!-- List view -->
+  <div id="listView" style="display:none;">
+    <div class="filters" id="listFilters"></div>
+    <table>
+      <thead><tr id="listHeadRow"></tr></thead>
+      <tbody id="listBody"></tbody>
+    </table>
+  </div>
+
+  <!-- My Sessions (resource person) -->
+  <div id="sessionsView" style="display:none;">
+    <div class="nudge-banner" id="sessionsNudge" style="display:none;"></div>
+    <div class="filters">
+      <select id="fltStatus" onchange="renderMySessions()">
+        <option value="">All sessions</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="past">Past / completed</option>
+        <option value="pending">Feedback pending</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>Date</th><th>Time</th><th>School</th><th>BDE</th><th>Feedback</th><th></th></tr></thead>
+      <tbody id="sessionsBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Reports (admin) -->
+  <div id="reportsView" style="display:none;">
+    <div class="filters">
+      <label style="font-size:12px;font-weight:700;color:var(--ink-soft);align-self:center;">From</label>
+      <input type="date" id="repFrom" onchange="renderReports()">
+      <label style="font-size:12px;font-weight:700;color:var(--ink-soft);align-self:center;">To</label>
+      <input type="date" id="repTo" onchange="renderReports()">
+      <select id="repResource" onchange="renderReports()"><option value="">All resource persons</option></select>
+      <select id="repBde" onchange="renderReports()"><option value="">All BDEs</option></select>
+      <button class="btn-secondary" onclick="downloadCsv()">Download CSV</button>
+    </div>
+    <div class="stat-grid" id="repStats"></div>
+    <div class="course-grid" id="repCourses"></div>
+    <table>
+      <thead><tr><th>Date</th><th>Time</th><th>Resource person</th><th>BDE</th><th>School</th><th>Feedback</th><th>CA</th><th>CMA</th><th>CS</th><th>ACCA</th></tr></thead>
+      <tbody id="reportsBody"></tbody>
+    </table>
+  </div>
+
+  <!-- People management (admin) -->
+  <div id="peopleView" style="display:none;">
+    <div class="people-grid">
+      <div class="people-card">
+        <h3>BDEs</h3>
+        <div id="bdeList"></div>
+        <div class="add-person-form">
+          <input type="text" id="newBdeName" placeholder="Full name">
+          <input type="text" id="newBdePin" placeholder="PIN">
+          <input type="email" id="newBdeEmail" placeholder="Email (optional)">
+          <input type="tel" id="newBdeMobile" placeholder="Mobile (optional)">
+          <button class="btn-secondary" onclick="addBde()">Add</button>
+        </div>
+      </div>
+      <div class="people-card">
+        <h3>Resource Persons</h3>
+        <div id="rpList"></div>
+        <div class="add-person-form">
+          <input type="text" id="newRpName" placeholder="Full name">
+          <input type="text" id="newRpPin" placeholder="PIN">
+          <input type="email" id="newRpEmail" placeholder="Email (optional)">
+          <input type="tel" id="newRpMobile" placeholder="Mobile (optional)">
+          <button class="btn-secondary" onclick="addResourcePerson()">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- New / Edit booking modal -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle">New Booking</h2>
+    <div class="sub">Fill in the details below. We'll check for scheduling conflicts and duplicate schools before saving.</div>
+    <div id="conflictBox"></div>
+    <div id="warnBox"></div>
+    <form id="bookingForm" onsubmit="return submitBooking(event)">
+      <div class="row2">
+        <div class="field">
+          <label>Resource person</label>
+          <select id="fResource" required></select>
+        </div>
+        <div class="field">
+          <label>BDE (booked by)</label>
+          <select id="fBde" required></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Date</label><input type="date" id="fDate" required></div>
+        <div class="field" style="display:flex;gap:8px;">
+          <div style="flex:1;"><label>Start time</label><input type="time" id="fStart" required></div>
+          <div style="flex:1;"><label>End time</label><input type="time" id="fEnd" required></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>School / college name</label>
+        <input type="text" id="fSchool" required placeholder="e.g. St. Xavier's Matriculation School" list="schoolSuggestions" autocomplete="off">
+        <datalist id="schoolSuggestions"></datalist>
+        <div style="font-size:11px;color:var(--ink-soft);margin-top:4px;" id="schoolHint">Suggestions from schools booked before.</div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Contact number</label><input type="tel" id="fContact" placeholder="e.g. 98765 43210"></div>
+        <div class="field"><label>School address</label><input type="text" id="fAddress" placeholder="Area, City"></div>
+      </div>
+      <div class="field"><label>Session topic / notes</label><textarea id="fTopic" placeholder="e.g. Career awareness — Commerce stream"></textarea></div>
+      <input type="hidden" id="fId">
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary" id="saveBtn">Save booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Day detail modal -->
+<div class="overlay" id="dayOverlay">
+  <div class="modal">
+    <h2 id="dayTitle">Bookings</h2>
+    <div class="sub" id="daySub"></div>
+    <div id="dayList"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeDayModal()">Close</button>
+      <button class="btn-primary" id="dayAddBtn" onclick="openNewBookingForDate()">+ Add booking for this day</button>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback modal -->
+<div class="overlay" id="feedbackOverlay">
+  <div class="modal wide">
+    <h2>Session Feedback</h2>
+    <div class="sub" id="feedbackSub"></div>
+    <div class="field">
+      <label>Suggestions / learnings from this session</label>
+      <textarea id="fbSuggestions" placeholder="How did the session go? What worked, what would you change next time?" style="min-height:90px;"></textarea>
+    </div>
+    <div class="field"><label>Approximate number of students interested in joining each course</label></div>
+    <div class="row4">
+      <div class="field"><label>CA</label><input type="number" min="0" id="fbCA" value="0"></div>
+      <div class="field"><label>CMA</label><input type="number" min="0" id="fbCMA" value="0"></div>
+      <div class="field"><label>CS</label><input type="number" min="0" id="fbCS" value="0"></div>
+      <div class="field"><label>ACCA</label><input type="number" min="0" id="fbACCA" value="0"></div>
+    </div>
+    <input type="hidden" id="fbBookingId">
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" onclick="closeFeedbackModal()">Cancel</button>
+      <button type="button" class="btn-primary" onclick="saveFeedback()">Save feedback</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
