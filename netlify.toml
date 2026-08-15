@@ -1,5 +1,5 @@
 [build]
-  publish = "."
+  publish = "index.html"
   functions = "netlify/functions"
 
 [functions]
