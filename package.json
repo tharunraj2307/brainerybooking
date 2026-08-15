@@ -1,0 +1,11 @@
+{
+  "name": "brainery-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Career session slot booking — Netlify + Supabase",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
